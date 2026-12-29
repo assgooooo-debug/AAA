@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="《聖光之誓：沙海遠征》- 第二次十字軍東征背景，法蘭西金髮女聖騎士希維爾對抗阿拉伯派系強敵的16-bit復古像素風RPG冒險網頁遊戲。">
+    <meta name="keywords" content="RPG, 像素風, 第二次十字軍東征, 聖騎士, 法國女騎士, 阿拉伯敵軍, 網頁遊戲, 復古遊戲">
+    <title>《聖光之誓：沙海遠征》| 16-Bit 復古像素 RPG 冒險</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="crt-effect">
+
+    <!-- Top Navigation & Retro Header -->
+    <header class="retro-header">
+        <div class="logo-area">
+            <span class="fleur-icon">⚜️</span>
+            <div>
+                <h1 class="game-title">聖光之誓：沙海遠征</h1>
+                <div class="game-subtitle">OATH OF RADIANCE: CRUSADE IN THE SANDS</div>
+            </div>
+        </div>
+
+        <nav class="header-controls">
+            <button id="btn-audio-toggle" class="ctrl-btn" title="切換8-bit復古戰鬥音樂與音效">🔊 復古音樂中</button>
+            <button id="btn-crt-toggle" class="ctrl-btn active" title="切換CRT復古電視掃描線濾鏡">📺 CRT: 開啟</button>
+            <button id="btn-map-toggle" class="ctrl-btn" title="查看遠征地圖與關卡">🗺️ 遠征地圖</button>
+            <button id="btn-hero-modal" class="ctrl-btn" title="檢視女聖騎士詳細屬性與裝備">⚔️ 聖殿武備</button>
+        </nav>
+    </header>
+
+    <!-- Main Game Container -->
+    <main class="main-wrapper">
+        
+        <!-- Left Column: Heroine Character Card -->
+        <aside class="hero-card" aria-label="主角資訊">
+            <div class="portrait-wrapper">
+                <img src="assets/paladin_portrait.jpg" alt="法蘭西金髮女聖騎士希維爾肖像" class="hero-portrait-img" id="hero-portrait">
+                <div class="portrait-tag">175cm / 金髮聖殿騎士</div>
+            </div>
+
+            <div class="hero-identity">
+                <div class="hero-name" id="hero-name">希維爾·德·蒙米拉伊</div>
+                <div class="hero-title" id="hero-title">法蘭西王國聖殿女聖騎士</div>
+                <div class="hero-traits">
+                    <span class="trait-badge" id="hero-lvl">LV.1</span>
+                    <span class="trait-badge">第二回聖戰 (1147)</span>
+                    <span class="trait-badge" id="hero-gold">150 金第納爾</span>
+                </div>
+            </div>
+
+            <!-- Character Meters -->
+            <div class="stats-section">
+                <!-- HP -->
+                <div class="stat-row">
+                    <div class="stat-label-wrap">
+                        <span style="color: #f87171;">❤️ 生命值 (HP)</span>
+                        <span id="hero-hp-text">260 / 260</span>
+                    </div>
+                    <div class="stat-bar-outer">
+                        <div class="stat-bar-fill hp-fill" id="hero-hp-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Faith / FP -->
+                <div class="stat-row">
+                    <div class="stat-label-wrap">
+                        <span style="color: #38bdf8;">✨ 聖殿信仰 (FP)</span>
+                        <span id="hero-faith-text">100 / 100</span>
+                    </div>
+                    <div class="stat-bar-outer">
+                        <div class="stat-bar-fill faith-fill" id="hero-faith-bar"></div>
+                    </div>
+                </div>
+
+                <!-- EXP -->
+                <div class="stat-row">
+                    <div class="stat-label-wrap">
+                        <span style="color: #fbbf24;">⭐ 經驗成長 (EXP)</span>
+                        <span id="hero-exp-text">0 / 100</span>
+                    </div>
+                    <div class="stat-bar-outer">
+                        <div class="stat-bar-fill exp-fill" id="hero-exp-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Buffs -->
+            <div class="buff-container" id="hero-buffs"></div>
+        </aside>
+
+        <!-- Right Column: Interactive Battle Arena & Actions -->
+        <section class="battle-section" aria-label="戰鬥區域">
+            
+            <!-- Stage Banner -->
+            <div class="stage-banner">
+                <div>
+                    <div class="stage-title" id="stage-title">第一關：安提阿荒原前哨</div>
+                    <div class="stage-subtitle" id="stage-subtitle">Outpost of Antioch - 1147 A.D.</div>
+                </div>
+                <div style="font-size: 11px; color: #cbd5e1;">回合制策略戰鬥</div>
+            </div>
+
+            <!-- Dynamic Pixel Art Battle Arena -->
+            <div class="battle-arena" id="battle-arena">
+                <!-- Procedural Canvas Background & Particle FX -->
+                <canvas id="battle-canvas"></canvas>
+
+                <!-- Enemy HUD -->
+                <div class="enemy-hud" id="enemy-hud">
+                    <div class="enemy-faction-tag" id="enemy-faction">阿拉伯派系 (Saracen Nomad)</div>
+                    <div class="enemy-hud-head">
+                        <span id="enemy-name">撒拉遜游騎兵·阿卜杜勒</span>
+                        <span id="enemy-hp-text" style="color: #f87171;">190 / 190</span>
+                    </div>
+                    <div class="stat-bar-outer" style="height: 10px; margin-top: 5px;">
+                        <div class="stat-bar-fill hp-fill" id="enemy-hp-bar" style="width: 100%;"></div>
+                    </div>
+                    <div id="enemy-title" style="font-size: 10px; color: #94a3b8; margin-top: 3px;">沙海輕刃巡邏手</div>
+                </div>
+
+                <!-- Interactive Battle Sprites -->
+                <div class="sprite-layer">
+                    <!-- Heroine Sprite Box (Left) -->
+                    <div class="battle-sprite-box">
+                        <div class="sprite-graphic" id="hero-sprite-container"></div>
+                        <div class="sprite-shadow"></div>
+                    </div>
+
+                    <!-- Enemy Sprite Box (Right) -->
+                    <div class="battle-sprite-box">
+                        <div class="sprite-graphic" id="enemy-sprite-container"></div>
+                        <div class="sprite-shadow"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combat Command Deck (Skills & Items) -->
+            <div class="command-deck">
+                <div class="deck-tabs">
+                    <button class="deck-tab-btn active" id="tab-skills" onclick="switchDeckTab('skills')">⚜️ 聖騎士武技與神聖奇蹟</button>
+                    <button class="deck-tab-btn" id="tab-items" onclick="switchDeckTab('items')">🎒 戰術補給品與東方道具</button>
+                </div>
+
+                <!-- Skills Grid -->
+                <div class="actions-grid" id="skills-container"></div>
+
+                <!-- Items Grid (Hidden by default) -->
+                <div class="actions-grid" id="items-container" style="display: none;"></div>
+            </div>
+
+            <!-- Retro Battle Log History -->
+            <div class="battle-logs-panel" id="battle-logs" aria-live="polite">
+                <!-- Log messages dynamically appended here -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Narrative Dialogue Modal -->
+    <div class="dialogue-overlay" id="dialogue-overlay">
+        <div class="dialogue-box">
+            <div class="dialogue-speaker" id="dialogue-speaker">敵方將領</div>
+            <div class="dialogue-text" id="dialogue-text">對話內容加載中...</div>
+            <div class="dialogue-actions">
+                <button class="dialogue-btn" id="dialogue-proceed">領命出擊 (Proceed)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map & Stage Selection Modal -->
+    <div class="modal-overlay" id="map-modal">
+        <div class="modal-content">
+            <div class="modal-head">
+                <div class="modal-title">第二次十字軍東征路線 (Campaign Map)</div>
+                <button class="modal-close-btn" id="btn-close-map">&times;</button>
+            </div>
+            <p style="font-size: 13px; color: #94a3b8; margin-bottom: 12px;">
+                公元 1147 年，法蘭西國王路易七世與王后埃莉諾率領十字軍前往黎凡特。妳作為蒙米拉伊家族的聖殿女聖騎士，奉命在前線挺進，穿越阿拉伯諸部陣線。
+            </p>
+            <div id="map-stage-list"></div>
+        </div>
+    </div>
+
+    <!-- Hero Character Sheet & Equipment Modal -->
+    <div class="modal-overlay" id="hero-modal">
+        <div class="modal-content">
+            <div class="modal-head">
+                <div class="modal-title">女聖騎士武備與歷史檔案 (Paladin Profile)</div>
+                <button class="modal-close-btn" id="btn-close-hero">&times;</button>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 13px;">
+                <div style="background: #1e293b; padding: 12px; border: 1px solid #475569;">
+                    <div style="color: #fbbf24; font-weight: bold; margin-bottom: 6px;">基本屬性</div>
+                    <div>等級 (Level): <span id="modal-hero-lvl" style="color: #38bdf8;">1</span></div>
+                    <div>最大生命 (Max HP): <span id="modal-hero-hp" style="color: #f87171;">260</span></div>
+                    <div>最大聖能 (Max FP): <span id="modal-hero-faith" style="color: #38bdf8;">100</span></div>
+                    <div>物理攻擊 (ATK): <span id="modal-hero-atk" style="color: #fde047;">42</span></div>
+                    <div>物理防禦 (DEF): <span id="modal-hero-def" style="color: #94a3b8;">26</span></div>
+                    <div>聖光親和 (Holy): <span id="modal-hero-holy" style="color: #fef08a;">35</span></div>
+                    <div>暴擊率 (Crit): <span id="modal-hero-crit" style="color: #f43f5e;">16%</span></div>
+                </div>
+
+                <div style="background: #1e293b; padding: 12px; border: 1px solid #475569;">
+                    <div style="color: #fbbf24; font-weight: bold; margin-bottom: 6px;">人物檔案</div>
+                    <div>姓名：希維爾·德·蒙米拉伊 (Sybilla)</div>
+                    <div>性別：女性 (Female)</div>
+                    <div>身世：法蘭西王國香檳伯國騎士家族</div>
+                    <div>身高：175 cm</div>
+                    <div>外觀：耀眼金髮 (編織長戰鬥辮)、湛藍雙眼</div>
+                    <div>信仰：聖光天主之誓 (Oath of Radiance)</div>
+                </div>
+            </div>
+
+            <div class="equip-list">
+                <div style="color: #fbbf24; font-weight: bold; margin-top: 10px;">目前裝備聖物</div>
+                <div class="equip-item">
+                    <span class="equip-slot">主手武器</span>
+                    <span id="modal-weapon">法蘭西王家佩劍「光輝之誓」</span>
+                </div>
+                <div class="equip-item">
+                    <span class="equip-slot">副手盾牌</span>
+                    <span id="modal-shield">金鳶尾聖十字盾</span>
+                </div>
+                <div class="equip-item">
+                    <span class="equip-slot">重型護甲</span>
+                    <span id="modal-armor">受祝福的聖殿白銀板甲</span>
+                </div>
+                <div class="equip-item">
+                    <span class="equip-slot">神聖聖物</span>
+                    <span id="modal-relic">阿奎丹的埃莉諾王后十字聖牌</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="pixel_art.js"></script>
+    <script src="game.js"></script>
+    <script>
+        function switchDeckTab(tab) {
+            const skillsContainer = document.getElementById("skills-container");
+            const itemsContainer = document.getElementById("items-container");
+            const tabSkills = document.getElementById("tab-skills");
+            const tabItems = document.getElementById("tab-items");
+
+            if (tab === 'skills') {
+                skillsContainer.style.display = "grid";
+                itemsContainer.style.display = "none";
+                tabSkills.classList.add("active");
+                tabItems.classList.remove("active");
+            } else {
+                skillsContainer.style.display = "none";
+                itemsContainer.style.display = "grid";
+                tabSkills.classList.remove("active");
+                tabItems.classList.add("active");
+            }
+        }
+    </script>
+</body>
+</html>
